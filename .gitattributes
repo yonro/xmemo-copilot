@@ -1,0 +1,5 @@
+* text=auto
+plugins/xmemo/** text eol=lf
+plugins/xmemo/assets/*.png binary
+scripts/*.mjs text eol=lf
+test/*.js text eol=lf

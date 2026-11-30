@@ -1,0 +1,26 @@
+{
+  "name": "xmemo-copilot",
+  "version": "1.0.0",
+  "description": "Standalone GitHub Copilot Agent Plugin and local-first Workspace Canvas for verified project ADRs, TODO boards, multi-currency cost ledgers, and cross-agent handoffs.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "yonro",
+    "url": "https://github.com/yonro"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yonro/xmemo-copilot.git"
+  },
+  "homepage": "https://github.com/yonro/xmemo-copilot#readme",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "lint": "node scripts/check-js.mjs",
+    "plugin:check": "node scripts/check-agent-plugin.mjs",
+    "test": "node --test test/*.test.js",
+    "check": "npm run lint && npm run plugin:check && npm test"
+  }
+}

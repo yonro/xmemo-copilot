@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>XMemo Workspace</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">X</div>
+        <div>
+          <div class="eyebrow">XMemo Workspace &amp; Cross-Agent Canvas</div>
+          <h1 id="workspace-title">Default workspace</h1>
+          <p id="workspace-description" class="muted">Local-first workbench for verified engineering continuity.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div id="sync-badge" class="badge badge-neutral">Local Artifact</div>
+        <button id="sync-xmemo-button" class="button button-secondary" type="button">Sync with XMemo</button>
+      </div>
+    </header>
+
+    <div class="context-bar">
+      <span id="repo-pill" class="context-pill">No repository detected</span>
+      <span id="branch-pill" class="context-pill">Branch unknown</span>
+      <span id="commit-pill" class="context-pill mono">Commit unknown</span>
+      <span id="updated-pill" class="context-pill">Not yet updated</span>
+    </div>
+
+    <nav class="tab-nav" aria-label="Workspace views">
+      <button class="tab-button" type="button" data-tab="project">Project &amp; ADR</button>
+      <button class="tab-button" type="button" data-tab="todos">TODO Board</button>
+      <button class="tab-button" type="button" data-tab="ledger">Cost Ledger</button>
+      <button class="tab-button" type="button" data-tab="handoff">Handoff Studio</button>
+    </nav>
+
+    <main>
+      <section id="view-project" class="view" data-view="project" aria-labelledby="project-heading">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">Evidence-gated project control</div>
+            <h2 id="project-heading">Project Workspace</h2>
+          </div>
+          <div class="button-row">
+            <button id="edit-working-state-button" class="button button-secondary" type="button">Edit working state</button>
+            <button id="audit-repo-button" class="button button-primary" type="button">Audit against repo</button>
+          </div>
+        </div>
+
+        <div class="project-grid">
+          <article class="card working-state-card">
+            <div class="card-heading">
+              <div>
+                <span class="eyebrow">Active working state</span>
+                <h3>One exact next action</h3>
+              </div>
+              <span id="working-state-updated" class="muted"></span>
+            </div>
+            <dl class="state-list">
+              <div><dt>Current task</dt><dd id="current-task"></dd></div>
+              <div><dt>Next action</dt><dd id="next-action"></dd></div>
+              <div><dt>Blocked by</dt><dd id="blocked-reason"></dd></div>
+            </dl>
+          </article>
+
+          <article class="card summary-card">
+            <div class="card-heading"><h3>Workspace signal</h3></div>
+            <div class="metric-grid compact">
+              <div><strong id="decision-count">0</strong><span>Decisions</span></div>
+              <div><strong id="constraint-count">0</strong><span>Constraints</span></div>
+              <div><strong id="open-todo-count">0</strong><span>Open TODOs</span></div>
+              <div><strong id="handoff-count">0</strong><span>Checkpoints</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="split-section">
+          <section class="card-list-section">
+            <div class="section-heading compact-heading">
+              <div><span class="eyebrow">Architecture record</span><h3>Decisions</h3></div>
+              <button class="button button-secondary" type="button" data-open-dialog="decision-dialog" data-kind="decision">New Decision</button>
+            </div>
+            <div id="decision-list" class="record-list"></div>
+          </section>
+
+          <section class="card-list-section">
+            <div class="section-heading compact-heading">
+              <div><span class="eyebrow">Guardrails</span><h3>Constraints</h3></div>
+              <button class="button button-secondary" type="button" data-open-dialog="decision-dialog" data-kind="constraint">New Constraint</button>
+            </div>
+            <div id="constraint-list" class="record-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-todos" class="view" data-view="todos" aria-labelledby="todos-heading">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">Smart focus for the next executable step</div>
+            <h2 id="todos-heading">Interactive TODO Board</h2>
+          </div>
+          <button class="button button-primary" type="button" data-open-dialog="todo-dialog">Quick Add TODO</button>
+        </div>
+
+        <div id="todo-smart-focus" class="focus-strip"></div>
+        <div class="filter-bar">
+          <label class="search-field">
+            <span class="sr-only">Search TODOs</span>
+            <input id="todo-search" type="search" placeholder="Search TODOs, tags, or projects">
+          </label>
+          <label>Status<select id="todo-status-filter"><option value="all">All</option><option value="focus">Focus</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="blocked">Blocked</option><option value="completed">Completed</option></select></label>
+          <label>Priority<select id="todo-priority-filter"><option value="all">All priorities</option><option value="P0">P0</option><option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option></select></label>
+          <label>Project<select id="todo-project-filter"><option value="all">All projects</option></select></label>
+          <label>Tag<select id="todo-tag-filter"><option value="all">All tags</option></select></label>
+          <div class="segmented" aria-label="TODO layout">
+            <button class="button button-small" type="button" data-todo-layout="board">Kanban</button>
+            <button class="button button-small" type="button" data-todo-layout="list">List</button>
+          </div>
+        </div>
+        <div id="todo-container" class="todo-container"></div>
+      </section>
+
+      <section id="view-ledger" class="view" data-view="ledger" aria-labelledby="ledger-heading">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">Engineering, AI usage, and subscription cost</div>
+            <h2 id="ledger-heading">Cost Ledger</h2>
+          </div>
+          <div class="button-row">
+            <button id="analyze-ledger-button" class="button button-secondary" type="button">Analyze in Copilot</button>
+            <button class="button button-primary" type="button" data-open-dialog="ledger-dialog">Log Expense / Subscription</button>
+          </div>
+        </div>
+
+        <div id="ledger-kpis" class="metric-grid ledger-kpis"></div>
+        <div class="ledger-grid">
+          <article class="card">
+            <div class="card-heading">
+              <h3>Category breakdown</h3>
+              <span id="ledger-recurring-split" class="muted"></span>
+            </div>
+            <div id="ledger-category-bars" class="bar-chart"></div>
+          </article>
+          <article class="card ledger-filter-card">
+            <h3>Filters</h3>
+            <label>Month<select id="ledger-month-filter"><option value="all">All months</option></select></label>
+            <label>Currency<select id="ledger-currency-filter"><option value="all">All currencies</option></select></label>
+            <label>Category<select id="ledger-category-filter"><option value="all">All categories</option></select></label>
+            <label>Search<input id="ledger-search" type="search" placeholder="Item, merchant, or project"></label>
+            <button id="sync-ledger-button" class="button button-secondary" type="button">Sync ledger with XMemo</button>
+          </article>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Type</th><th>Amount</th><th>Project</th></tr></thead>
+            <tbody id="ledger-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-handoff" class="view" data-view="handoff" aria-labelledby="handoff-heading">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">Verified continuity across AI agents</div>
+            <h2 id="handoff-heading">Cross-Agent Handoff Studio</h2>
+          </div>
+          <button class="button button-primary" type="button" data-open-dialog="handoff-dialog">Create Checkpoint</button>
+        </div>
+        <div class="handoff-intro card">
+          <strong>Handoffs are evidence packets, not completion claims.</strong>
+          <p class="muted">Capture verified outcomes, unresolved drift, one next action, and the exact git state before another agent resumes.</p>
+        </div>
+        <div id="handoff-list" class="handoff-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="working-state-dialog">
+    <form id="working-state-form">
+      <div class="dialog-heading"><div><span class="eyebrow">Working state</span><h2>Edit resumable context</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <label>Current task<textarea name="currentTask" maxlength="500" rows="3"></textarea></label>
+      <label>Exact next action<textarea name="nextAction" maxlength="500" rows="3"></textarea></label>
+      <label>Blocked by<textarea name="blockedReason" maxlength="700" rows="3"></textarea></label>
+      <div class="form-grid two">
+        <label>Git branch<input name="gitBranch" maxlength="180"></label>
+        <label>Git commit<input name="gitCommit" maxlength="64"></label>
+      </div>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save state</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="decision-dialog">
+    <form id="decision-form">
+      <input type="hidden" name="id">
+      <div class="dialog-heading"><div><span class="eyebrow">Project knowledge</span><h2 id="decision-dialog-title">New Decision</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <div class="form-grid two">
+        <label>Kind<select name="kind"><option value="decision">Decision</option><option value="constraint">Constraint</option></select></label>
+        <label>Status<select name="status"><option value="proposed">Proposed</option><option value="accepted">Accepted</option><option value="active">Active</option><option value="waived">Waived</option><option value="superseded">Superseded</option></select></label>
+      </div>
+      <label>Title<input name="title" maxlength="240" required></label>
+      <label>Rationale<textarea name="rationale" maxlength="2400" rows="5"></textarea></label>
+      <label>File / PR / evidence refs<textarea name="refs" maxlength="2000" rows="2" placeholder="One per line"></textarea></label>
+      <label>Tags<input name="tags" maxlength="500" placeholder="comma-separated"></label>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save record</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="todo-dialog">
+    <form id="todo-form">
+      <input type="hidden" name="id">
+      <div class="dialog-heading"><div><span class="eyebrow">Action item</span><h2>Quick Add TODO</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <label>Title<input name="title" maxlength="300" required></label>
+      <label>Details<textarea name="description" maxlength="1600" rows="4"></textarea></label>
+      <div class="form-grid three">
+        <label>Status<select name="status"><option value="open">Open</option><option value="in_progress">In progress</option><option value="blocked">Blocked</option><option value="completed">Completed</option></select></label>
+        <label>Priority<select name="priority"><option value="P0">P0</option><option value="P1">P1</option><option value="P2" selected>P2</option><option value="P3">P3</option></select></label>
+        <label>Due date<input name="dueAt" type="date"></label>
+      </div>
+      <div class="form-grid two">
+        <label>Project<input name="project" maxlength="180"></label>
+        <label>Tags<input name="tags" maxlength="500" placeholder="comma-separated"></label>
+      </div>
+      <label>Blocked by<input name="blockedReason" maxlength="700"></label>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save TODO</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="ledger-dialog">
+    <form id="ledger-form">
+      <input type="hidden" name="id">
+      <div class="dialog-heading"><div><span class="eyebrow">Cost evidence</span><h2>Log Expense / Subscription</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <div class="form-grid two">
+        <label>Item<input name="item" maxlength="300" required></label>
+        <label>Merchant<input name="merchant" maxlength="180"></label>
+      </div>
+      <div class="form-grid three">
+        <label>Amount<input name="amount" type="number" min="0.0001" step="0.0001" required></label>
+        <label>Currency<input name="currency" maxlength="12" value="USD" required></label>
+        <label>Date<input name="transactionDate" type="date"></label>
+      </div>
+      <div class="form-grid three">
+        <label>Type<select name="transactionType"><option value="expense">Expense</option><option value="income">Income</option><option value="refund">Refund</option><option value="transfer">Transfer</option></select></label>
+        <label>Category<input name="category" maxlength="120"></label>
+        <label>Payment<input name="paymentMethod" maxlength="120"></label>
+      </div>
+      <div class="form-grid two">
+        <label class="checkbox-field"><input name="recurring" type="checkbox"> Recurring subscription</label>
+        <label>Cadence<input name="cadence" maxlength="80" placeholder="monthly, annual"></label>
+      </div>
+      <label>Project<input name="project" maxlength="180"></label>
+      <label>Note<textarea name="note" maxlength="1600" rows="3"></textarea></label>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save entry</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="handoff-dialog">
+    <form id="handoff-form">
+      <input type="hidden" name="id">
+      <div class="dialog-heading"><div><span class="eyebrow">Cross-agent continuity</span><h2>Create Verified Checkpoint</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <label>Summary<textarea name="summary" maxlength="1600" rows="4" required></textarea></label>
+      <label>Verified outcomes<textarea name="verifiedOutcomes" maxlength="5000" rows="4" placeholder="One outcome per line"></textarea></label>
+      <label>Open risks or drift<textarea name="openRisksOrDrift" maxlength="5000" rows="4" placeholder="One risk per line"></textarea></label>
+      <label>Single next action<textarea name="singleNextAction" maxlength="700" rows="3" required></textarea></label>
+      <div class="form-grid two">
+        <label>Git branch<input name="gitBranch" maxlength="180"></label>
+        <label>Git commit<input name="gitCommit" maxlength="64"></label>
+      </div>
+      <div class="form-grid two">
+        <label>Source agent<select name="sourceAgent"><option>GitHub Copilot</option><option>Claude Code</option><option>Codex</option><option>ChatGPT</option><option>Cursor</option></select></label>
+        <label>Target agent<select name="targetAgent"><option>GitHub Copilot</option><option>Claude Code</option><option>Codex</option><option>ChatGPT</option><option>Cursor</option><option>Next agent</option></select></label>
+      </div>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save checkpoint</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

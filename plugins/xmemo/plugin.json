@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "xmemo",
+  "version": "1.0.0",
+  "description": "Interactive Copilot canvases and cross-agent continuity workflows: manage Project Workspaces, ADR decisions, TODO boards, cost ledgers, and verified agent handoffs locally or synced via XMemo MCP.",
+  "author": {
+    "name": "yonro",
+    "url": "https://github.com/yonro"
+  },
+  "homepage": "https://github.com/yonro/xmemo-copilot#readme",
+  "repository": "https://github.com/yonro/xmemo-copilot",
+  "license": "MIT",
+  "keywords": [
+    "canvas",
+    "copilot-canvas",
+    "project-workspace",
+    "todo-board",
+    "handoff",
+    "adr",
+    "ledger",
+    "mcp",
+    "xmemo"
+  ],
+  "extensions": {
+    "com.github.copilot": {
+      "logo": "assets/preview.png"
+    }
+  }
+}
